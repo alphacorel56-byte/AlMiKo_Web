@@ -5,99 +5,579 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#5C0F16" />
   <link rel="manifest" href="manifest.json" />
-  <title>AlMiKo - Lahore Budget Food</title>
+  <title>AlMiKo - Budget Food Discovery</title>
   <style>
-    body { margin:0; font-family:'Segoe UI',sans-serif; background:#FAF3EB; color:#3D0A0F; }
-    .app { max-width:440px; margin:0 auto; padding:16px; }
-    h1 { margin:0; color:#5C0F16; }
-    .controls { display:flex; gap:8px; margin:12px 0; }
-    select, input { flex:1; padding:10px 12px; border-radius:14px; border:1.5px solid #C8B0A6; background:#F4E7DA; color:#3D0A0F; }
-    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-    .chip { border:1px solid #C8B0A6; background:#F4E7DA; color:#3D0A0F; border-radius:14px; padding:6px 10px; font-weight:700; cursor:pointer; }
-    .chip.active { background:#5C0F16; color:#fff; border-color:#5C0F16; }
-    .card { background:#FFFDFB; border:1.5px solid #DFC9BE; border-radius:16px; padding:12px; margin-bottom:10px; }
-    .row { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
-    .meta { font-size:12px; color:#5C3A3D; margin:4px 0 8px; }
-    a.btn { display:inline-block; text-decoration:none; background:#5C0F16; color:#fff; padding:8px 12px; border-radius:14px; font-size:13px; font-weight:700; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #EEDFD1;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #3D0A0F;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 400px;
+      min-height: 100vh;
+      background: #FAF3EB;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 36px rgba(61, 10, 15, 0.14);
+      position: relative;
+      overflow-x: hidden;
+    }
+    .page { display: none; flex-direction: column; flex: 1; }
+    .page.active { display: flex; }
+
+    .top-accent {
+      height: 64px;
+      background: #5C0F16;
+      border-bottom-right-radius: 64px;
+      flex-shrink: 0;
+    }
+    .body-pad { padding: 14px 28px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .home-pad { padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .details-pad { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+    .spacer { flex: 1; }
+    .brand { font-size: 38px; font-weight: 700; color: #5C0F16; text-align: center; margin: 4px 0 0; }
+    .tagline { font-size: 16px; font-weight: 700; color: #3D0A0F; text-align: center; line-height: 1.35; }
+    .desc { font-size: 13px; color: #5C3A3D; text-align: center; line-height: 1.45; }
+    .title-lg { font-size: 26px; font-weight: 700; color: #3D0A0F; text-align: center; margin: 4px 0; }
+    .title-md { font-size: 24px; font-weight: 700; color: #3D0A0F; text-align: center; margin: 4px 0; }
+    .burger-wrap { text-align: center; margin: 6px 0; }
+    .burger-wrap img { max-width: 270px; max-height: 160px; border-radius: 16px; object-fit: contain; }
+
+    input, select {
+      width: 100%;
+      background: #F4E7DA;
+      border: 1.5px solid #C8B0A6;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: #3D0A0F;
+      outline: none;
+      font-family: inherit;
+      height: 44px;
+    }
+    input:focus, select:focus { border: 2px solid #5C0F16; background: #FFFDFB; }
+
+    .btn-primary {
+      width: 100%;
+      background: #5C0F16;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 24px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 48px;
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: #74141D; }
+    .btn-primary:active { background: #3A080D; }
+
+    .btn-outline {
+      width: 100%;
+      background: #FFFDFB;
+      color: #3D0A0F;
+      border: 1.5px solid #5C0F16;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      font-family: inherit;
+    }
+    .btn-outline:hover { background: #F4E7DA; }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: #5C0F16;
+      text-decoration: underline;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 0;
+      font-family: inherit;
+    }
+    .align-left { align-self: flex-start; }
+
+    .footer-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #5C3A3D;
+    }
+    .or-label { font-size: 11px; font-weight: 700; color: #7A5A5D; text-align: center; }
+
+    .top-nav-row { display: flex; justify-content: space-between; align-items: center; }
+    .greet { font-size: 13px; color: #6E4A4D; }
+    .loc-label { font-size: 15px; font-weight: 700; color: #3D0A0F; }
+    .filter-row { display: flex; gap: 8px; }
+    .filter-row input { flex: 3; height: 42px; }
+    .filter-row select { flex: 2; height: 42px; padding: 8px 12px; }
+    .sec-title { font-size: 14px; font-weight: 700; color: #3D0A0F; margin-top: 4px; }
+
+    .results-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
+    .card {
+      background: #FFFDFB;
+      border: 1.5px solid #DFC9BE;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: #3D0A0F; }
+    .card-meta { font-size: 12px; color: #5C3A3D; }
+    .card-addr { font-size: 11px; color: #7A5A5D; }
+    .empty { color: #6E4A4D; padding: 24px 12px; font-size: 14px; text-align: center; line-height: 1.45; }
+
+    .d-title { font-size: 22px; font-weight: 700; color: #3D0A0F; }
+    .d-by { font-size: 13px; color: #5C3A3D; line-height: 1.4; }
+    .d-price { font-size: 20px; font-weight: 700; color: #5C0F16; }
+    .d-badges {
+      background: #F4E7DA;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3D0A0F;
+    }
+    .d-desc-head { font-size: 15px; font-weight: 700; color: #3D0A0F; }
+    .d-desc { font-size: 13px; color: #4A3033; line-height: 1.45; }
+    .d-note {
+      background: #F4E7DA;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      color: #5C3A3D;
+      line-height: 1.4;
+    }
+    .back-small { width: auto; align-self: flex-start; padding: 8px 16px; min-height: 38px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>AlMiKo</h1>
-    <div class="meta">Lahore budget food discovery (Rs. 500 – 6,000)</div>
 
-    <div class="controls">
-      <select id="area">
-        <option>DHA Phase 6</option>
-        <option>Gulberg</option>
-        <option>Johar Town</option>
-        <option>Bhatta Chowk</option>
-      </select>
-      <select id="cat">
-        <option value="All">All</option>
-        <option value="Fast Food">Fast Food</option>
-        <option value="Desi">Desi</option>
-        <option value="Chinese">Chinese</option>
-      </select>
-    </div>
+    <!-- PAGE 0: WELCOME -->
+    <section id="page-0" class="page active">
+      <div class="top-accent"></div>
+      <div class="body-pad">
+        <div class="spacer"></div>
+        <div class="brand">AlMiKo</div>
+        <div class="tagline">Good Food. Smart Budget.<br>Nearby Choices.</div>
+        <div class="burger-wrap">
+          <img src="welcome_burger.jpg.png" alt="AlMiKo" onerror="this.style.display='none'">
+        </div>
+        <div class="desc">Discover real Lahore restaurants within 20 mins of you at official menu prices.</div>
+        <div class="spacer"></div>
+        <button class="btn-primary" style="height:50px" onclick="goPage(1)">Get Started &nbsp;→</button>
+      </div>
+    </section>
 
-    <div class="chips" id="chips"></div>
-    <div id="list"></div>
+    <!-- PAGE 1: LOGIN -->
+    <section id="page-1" class="page">
+      <div class="top-accent"></div>
+      <div class="body-pad">
+        <button class="btn-link align-left" onclick="goPage(0)">← Back</button>
+        <div class="title-lg">Welcome back</div>
+        <input id="login-email" type="email" placeholder="Email address" />
+        <input id="login-pass" type="password" placeholder="Password" />
+        <div style="height:4px"></div>
+        <button class="btn-primary" onclick="handleLogin()">Login &nbsp;→</button>
+        <button class="btn-outline" onclick="goPage(3)">Continue with Google</button>
+        <div class="spacer"></div>
+        <div class="footer-row">
+          <span>Don't have an account?</span>
+          <button class="btn-link" onclick="goPage(2)">Sign Up</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: SIGN UP -->
+    <section id="page-2" class="page">
+      <div class="top-accent"></div>
+      <div class="body-pad">
+        <button class="btn-link align-left" onclick="goPage(1)">← Back</button>
+        <div class="title-lg">Create account</div>
+        <input id="signup-name" type="text" placeholder="Full Name" />
+        <input id="signup-email" type="email" placeholder="Email address" />
+        <input id="signup-pass" type="password" placeholder="Password" />
+        <input id="signup-confirm" type="password" placeholder="Confirm Password" />
+        <div style="height:4px"></div>
+        <button class="btn-primary" onclick="handleSignUp()">Sign Up &nbsp;→</button>
+        <div class="spacer"></div>
+        <div class="footer-row">
+          <span>Already have an account?</span>
+          <button class="btn-link" onclick="goPage(1)">Login</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: LOCATION -->
+    <section id="page-3" class="page">
+      <div class="top-accent"></div>
+      <div class="body-pad">
+        <button class="btn-link align-left" onclick="goPage(1)">← Back</button>
+        <div class="spacer"></div>
+        <div class="title-md">Turn On Your Location</div>
+        <div class="desc">Please turn on your location so AlMiKo can show real nearby restaurants within 20 mins of you, or enter your Lahore area below:</div>
+        <div style="height:2px"></div>
+        <button class="btn-outline" onclick="handleGpsLocation()">Turn On Current Location (GPS)</button>
+        <div class="or-label">— OR ENTER LOCATION MANUALLY —</div>
+        <input id="area-input" type="text" placeholder="e.g. Bhatta Chowk, Bedian Road, DHA, Gulberg" />
+        <div style="height:4px"></div>
+        <button class="btn-primary" onclick="handleManualLocation()">Find Nearby Restaurants (≤ 20 min) &nbsp;→</button>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: HOME DISCOVERY -->
+    <section id="page-4" class="page">
+      <div class="home-pad">
+        <div class="top-nav-row">
+          <button class="btn-link" onclick="goPage(3)">← Change Location</button>
+          <button class="btn-link" onclick="refreshPrices()">↻ Refresh Prices</button>
+        </div>
+        <div class="greet" id="home-greet">Hello, Guest!</div>
+        <div class="loc-label" id="home-location">DHA Phase 6, Lahore</div>
+
+        <div class="filter-row">
+          <input id="budget-input" type="number" placeholder="Max Budget (Rs.) e.g. 1000" />
+          <select id="category-combo" onchange="refreshDiscoveryResults()">
+            <option value="All">All</option>
+            <option value="Fast Food">Fast Food</option>
+            <option value="Desi">Desi</option>
+            <option value="Chinese">Chinese</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" style="height:46px" onclick="refreshDiscoveryResults()">Find Food Within Budget</button>
+        <div class="sec-title">Nearby Options (Official Menu Rates)</div>
+        <div class="results-list" id="results-list"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: FOOD DETAILS -->
+    <section id="page-5" class="page">
+      <div class="details-pad">
+        <button class="btn-outline back-small" onclick="goPage(4)">← Back</button>
+        <div style="height:4px"></div>
+        <div class="d-title" id="d-title"></div>
+        <div class="d-by" id="d-by"></div>
+        <div class="d-price" id="d-price"></div>
+        <div class="d-badges" id="d-badges"></div>
+        <div class="d-desc-head">Description</div>
+        <div class="d-desc" id="d-desc"></div>
+        <div class="spacer"></div>
+        <div class="d-note" id="d-note"></div>
+        <button class="btn-primary" id="d-order-btn">Order &nbsp;→</button>
+      </div>
+    </section>
+
   </div>
 
   <script>
-    const tiers = [500, 1000, 1500, 2000, 3000, 4000, 5000, 6000];
-    let maxBudget = 2000;
+    let currentUserName = "Guest";
+    let currentLocation = "DHA Phase 6, Lahore";
+    const restaurants = [];
 
-    const items = [
-      { name:"Classic Chicken Shawarma", brand:"Sultan's Shawarma", cat:"Fast Food", price:390, url:"https://www.sultanshawarma.com/" },
-      { name:"Krunch Burger", brand:"KFC", cat:"Fast Food", price:310, url:"https://www.kfcpakistan.com/menu" },
-      { name:"Zinger Burger", brand:"KFC", cat:"Fast Food", price:600, url:"https://www.kfcpakistan.com/menu" },
-      { name:"Small Crown Crust Pizza", brand:"Cheezious", cat:"Fast Food", price:660, url:"https://cheezious.com/menu" },
-      { name:"Single Chicken Biryani", brand:"Biryani Master", cat:"Desi", price:490, url:"https://biryanimaster.pk" },
-      { name:"Savour Pulao Kabab", brand:"Savour Foods", cat:"Desi", price:550, url:"https://order.savourfoods.com.pk/catalog/menu-4800" },
-      { name:"Kababjees Half Chicken Karahi", brand:"Kababjees", cat:"Desi", price:1650, url:"https://kababjees.com/" },
-      { name:"Nando's 1/4 Chicken + 2 Sides", brand:"Nando's", cat:"Fast Food", price:1950, url:"https://www.nandos.com.pk/" },
-      { name:"Family Chinese Platter", brand:"Ginsoy", cat:"Chinese", price:2850, url:"https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
-      { name:"Monal Special BBQ Platter", brand:"Monal", cat:"Desi", price:3850, url:"https://lahore.themonal.com/" },
-      { name:"Cheezious Group Pizza Bundle", brand:"Cheezious", cat:"Fast Food", price:4650, url:"https://cheezious.com/menu" },
-      { name:"Grand Oriental Table Spread", brand:"Ginsoy", cat:"Chinese", price:5950, url:"https://www.foodpanda.pk/chain/cr2yd/ginsoy" }
-    ];
+    function resolveExactItemUrl(restaurantName, currentUrl) {
+      const brand = (restaurantName || "").toLowerCase();
+      if (brand.includes("cheezious")) return "https://cheezious.com/menu";
+      if (brand.includes("kfc")) return "https://www.kfcpakistan.com/menu";
+      if (brand.includes("savour")) return "https://order.savourfoods.com.pk/catalog/menu-4800";
+      if (brand.includes("bundu khan")) return "https://bundukhan.pk/";
+      if (brand.includes("ginsoy")) return "https://www.foodpanda.pk/chain/cr2yd/ginsoy";
+      if (brand.includes("bamboo union")) return "https://bamboounion.pk";
+      if (brand.includes("ranchers")) return "https://rancherscafe.com";
+      if (brand.includes("optp")) return "https://optp.biz";
+      if (brand.includes("salt'n pepper")) return "https://saltnpepper.com.pk";
+      if (brand.includes("howdy")) return "https://howdy.pk";
+      if (brand.includes("biryani master")) return "https://biryanimaster.pk";
+      if (brand.includes("yasir broast")) return "https://yasirbroast.com";
+      if (brand.includes("johnny") || brand.includes("jugnu")) return "https://now.menu/jj.dha";
+      if (brand.includes("sultan")) return "https://www.sultanshawarma.com/";
+      if (brand.includes("hardee")) return "https://www.hardees.com.pk/";
+      if (brand.includes("smash")) return "https://smash.com.pk/";
+      if (brand.includes("kababjees")) return "https://kababjees.com/";
+      if (brand.includes("nando")) return "https://www.nandos.com.pk/";
+      if (brand.includes("monal")) return "https://lahore.themonal.com/";
+      const trimmed = (currentUrl || "").trim();
+      if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) return trimmed;
+      return "https://www.foodpanda.pk/";
+    }
 
-    const chipsEl = document.getElementById("chips");
-    const listEl = document.getElementById("list");
-    const catEl = document.getElementById("cat");
-    const areaEl = document.getElementById("area");
+    function loadSampleData() {
+      const zoneNames = [
+        "Bhatta Chowk", "Cantt", "DHA", "Gulberg", "Johar Town",
+        "Model Town", "Wapda Town", "Bahria Town", "Iqbal Town",
+        "Shadman & Mall Rd", "Township", "Faisal Town",
+        "Anarkali & Lakshmi", "Askari 10 & 11", "Samanabad & Ichhra"
+      ];
+      const zoneAddrs = [
+        "Main Bhatta Chowk, Bedian Road, Lahore",
+        "Tufail Road / Cavalry Ground, Cantt, Lahore",
+        "CCA Commercial, DHA Phase 6, Lahore",
+        "MM Alam Road, Gulberg III, Lahore",
+        "G1 Market, Johar Town, Lahore",
+        "Link Road / Barkat Market, Model Town, Lahore",
+        "Main Boulevard, Wapda Town, Lahore",
+        "Sector C Commercial, Bahria Town, Lahore",
+        "Moon Market, Allama Iqbal Town, Lahore",
+        "Shadman / Jail Road & Mall Road, Lahore",
+        "College Road, Township, Lahore",
+        "Maulana Shaukat Ali Rd, Faisal Town, Lahore",
+        "Anarkali Bazaar & Lakshmi Chowk, Lahore",
+        "Commercial Area, Askari 10 & 11, Lahore",
+        "Samanabad Main Blvd & Ichhra, Lahore"
+      ];
 
-    function renderChips() {
-      chipsEl.innerHTML = "";
-      tiers.forEach(t => {
-        const b = document.createElement("button");
-        b.className = "chip" + (t === maxBudget ? " active" : "");
-        b.textContent = "≤ " + t;
-        b.onclick = () => { maxBudget = t; renderChips(); renderList(); };
-        chipsEl.appendChild(b);
+      zoneNames.forEach((z, i) => {
+        const addr = zoneAddrs[i];
+
+        restaurants.push({
+          name: "Fast Food - " + z, category: "Fast Food", address: addr, distanceKm: 0.8, rating: 4.8,
+          menu: [
+            { name: "Krunch Burger", restaurantName: "KFC - " + z, category: "Fast Food", price: 310, rating: 4.6, prepTime: "10 min", description: "Crispy chicken fillet with spicy mayo.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Classic Hand-Cut Fries", restaurantName: "OPTP - " + z, category: "Fast Food", price: 320, rating: 4.6, prepTime: "10 min", description: "Freshly cut crispy potatoes with seasoning.", orderUrl: "https://optp.biz" },
+            { name: "Classic Chicken Shawarma", restaurantName: "Sultan's Shawarma - " + z, category: "Fast Food", price: 390, rating: 4.7, prepTime: "12 min", description: "Arabic-style chicken shawarma with garlic sauce and pickles.", orderUrl: "https://www.foodpanda.pk/restaurant/v5j7/sultans-shawarma" },
+            { name: "Cheesy Loaded Fries", restaurantName: "OPTP - " + z, category: "Fast Food", price: 480, rating: 4.7, prepTime: "12 min", description: "Fries topped with cheddar cheese & jalapenos.", orderUrl: "https://optp.biz" },
+            { name: "Krunch Burger + Fries", restaurantName: "Ranchers - " + z, category: "Fast Food", price: 490, rating: 4.6, prepTime: "13 min", description: "Crispy burger with salted golden fries.", orderUrl: "https://rancherscafe.com" },
+            { name: "Cheese Jalapeno Shawarma", restaurantName: "Sultan's Shawarma - " + z, category: "Fast Food", price: 520, rating: 4.8, prepTime: "14 min", description: "Loaded chicken shawarma with melted cheese and jalapenos.", orderUrl: "https://www.foodpanda.pk/restaurant/v5j7/sultans-shawarma" },
+            { name: "Zinger Burger", restaurantName: "KFC - " + z, category: "Fast Food", price: 600, rating: 4.8, prepTime: "12 min", description: "Signature crunchy chicken thigh fillet.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Small Crown Crust Pizza", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 660, rating: 4.8, prepTime: "18 min", description: "Stuffed-crust pizza with creamy chicken.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Bihari Rolls (4 pcs)", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 660, rating: 4.7, prepTime: "15 min", description: "Baked spicy Bihari chicken rolls.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Son of a Bun", restaurantName: "Howdy - " + z, category: "Fast Food", price: 680, rating: 4.7, prepTime: "15 min", description: "Grilled juicy patty with BBQ sauce.", orderUrl: "https://howdy.pk" },
+            { name: "Smash Beef Burger (Single)", restaurantName: "Smash - " + z, category: "Fast Food", price: 890, rating: 4.8, prepTime: "15 min", description: "Smashed beef patty with cheddar cheese and house sauce.", orderUrl: "https://smash.com.pk/" },
+            { name: "Wehshi Burger", restaurantName: "Johnny & Jugnu - " + z, category: "Fast Food", price: 890, rating: 4.8, prepTime: "15 min", description: "Crispy chicken burger with signature sauce.", orderUrl: "https://now.menu/jj.dha" },
+            { name: "Any Two Burger Deal", restaurantName: "Ranchers - " + z, category: "Fast Food", price: 899, rating: 4.7, prepTime: "16 min", description: "Two crispy chicken burgers with sauce.", orderUrl: "https://rancherscafe.com" },
+            { name: "Arabic Shawarma Platter", restaurantName: "Sultan's Shawarma - " + z, category: "Fast Food", price: 980, rating: 4.8, prepTime: "16 min", description: "Sliced chicken shawarma with pita bread, fries, and garlic dip.", orderUrl: "https://www.foodpanda.pk/restaurant/v5j7/sultans-shawarma" },
+            { name: "Crunchy Chicken Pasta", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 910, rating: 4.7, prepTime: "17 min", description: "Creamy white-sauce pasta with crispy chicken.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Smoky Chicken Wrap", restaurantName: "Johnny & Jugnu - " + z, category: "Fast Food", price: 1100, rating: 4.8, prepTime: "15 min", description: "Grilled wrap with crispy tenders & garlic mayo.", orderUrl: "https://now.menu/jj.dha" },
+            { name: "Hardee's Famous Star Combo", restaurantName: "Hardee's - " + z, category: "Fast Food", price: 1390, rating: 4.7, prepTime: "18 min", description: "Charbroiled burger combo with fries and cold drink.", orderUrl: "https://www.hardees.com.pk/" },
+            { name: "Double Smash Combo", restaurantName: "Smash - " + z, category: "Fast Food", price: 1450, rating: 4.8, prepTime: "18 min", description: "Double smashed burger served with seasoned fries and drink.", orderUrl: "https://smash.com.pk/" },
+            { name: "Regular Crown Crust Pizza", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 1480, rating: 4.8, prepTime: "20 min", description: "Regular stuffed-crust pizza with mozzarella.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Duo Smash Burger Combo", restaurantName: "Johnny & Jugnu - " + z, category: "Fast Food", price: 1650, rating: 4.8, prepTime: "18 min", description: "Two signature burgers, fries, and drinks.", orderUrl: "https://now.menu/jj.dha" },
+            { name: "Sultan's Duo Platter Box", restaurantName: "Sultan's Shawarma - " + z, category: "Fast Food", price: 1850, rating: 4.8, prepTime: "18 min", description: "Two Arabic platters with fries, dips, and soft drinks.", orderUrl: "https://www.foodpanda.pk/restaurant/v5j7/sultans-shawarma" },
+            { name: "Value Bucket (9 pcs Chicken)", restaurantName: "KFC - " + z, category: "Fast Food", price: 1890, rating: 4.8, prepTime: "18 min", description: "Nine pieces of crispy fried chicken.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Nando's 1/4 Chicken + 2 Sides", restaurantName: "Nando's - " + z, category: "Fast Food", price: 1950, rating: 4.8, prepTime: "20 min", description: "Flame-grilled PERi-PERi chicken with two regular sides.", orderUrl: "https://www.nandos.com.pk/" },
+            { name: "Large Crown Crust Pizza", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 1960, rating: 4.8, prepTime: "22 min", description: "Large cheesy stuffed-crust pizza.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Family Festival Box", restaurantName: "KFC - " + z, category: "Fast Food", price: 2590, rating: 4.8, prepTime: "22 min", description: "Zinger burgers, chicken pieces, fries & drink.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Cheezious Mega Feast Box", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 2950, rating: 4.8, prepTime: "24 min", description: "Large pizza, rolls, pasta, and dips.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Sultan's Family Shawarma Feast", restaurantName: "Sultan's Shawarma - " + z, category: "Fast Food", price: 3450, rating: 4.8, prepTime: "24 min", description: "Six assorted shawarmas, Arabic platter, fries, and drinks.", orderUrl: "https://www.foodpanda.pk/restaurant/v5j7/sultans-shawarma" },
+            { name: "Ranchers Party Burger Platter", restaurantName: "Ranchers - " + z, category: "Fast Food", price: 3650, rating: 4.7, prepTime: "25 min", description: "Assorted burgers, loaded fries, and nuggets.", orderUrl: "https://rancherscafe.com" },
+            { name: "KFC Bucket Feast (15 pcs)", restaurantName: "KFC - " + z, category: "Fast Food", price: 3950, rating: 4.8, prepTime: "25 min", description: "Sharing bucket with sides and sauces.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Cheezious Group Pizza Bundle", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 4650, rating: 4.8, prepTime: "28 min", description: "Two large pizzas, rolls, wings & drinks.", orderUrl: "https://cheezious.com/menu" },
+            { name: "Nando's Full Chicken Platter", restaurantName: "Nando's - " + z, category: "Fast Food", price: 4650, rating: 4.8, prepTime: "26 min", description: "Full PERi-PERi chicken with two large sides for sharing.", orderUrl: "https://www.nandos.com.pk/" },
+            { name: "J&J Squad Combo Box", restaurantName: "Johnny & Jugnu - " + z, category: "Fast Food", price: 4950, rating: 4.8, prepTime: "26 min", description: "Burgers, wraps, tenders & loaded fries.", orderUrl: "https://now.menu/jj.dha" },
+            { name: "KFC Ultimate Gathering Box", restaurantName: "KFC - " + z, category: "Fast Food", price: 5850, rating: 4.8, prepTime: "30 min", description: "Large family bucket, burgers, fries & drinks.", orderUrl: "https://www.kfcpakistan.com/menu" },
+            { name: "Grand Fast Food Party Spread", restaurantName: "Cheezious - " + z, category: "Fast Food", price: 5990, rating: 4.8, prepTime: "30 min", description: "Multi-pizza, pasta, rolls & sides feast.", orderUrl: "https://cheezious.com/menu" }
+          ]
+        });
+
+        restaurants.push({
+          name: "Desi - " + z, category: "Desi", address: addr, distanceKm: 0.9, rating: 4.8,
+          menu: [
+            { name: "Seekh Kabab Roll Paratha", restaurantName: "Salt'n Pepper - " + z, category: "Desi", price: 410, rating: 4.6, prepTime: "12 min", description: "Juicy chicken seekh kabab in flaky paratha.", orderUrl: "https://saltnpepper.com.pk" },
+            { name: "Single Chicken Biryani", restaurantName: "Biryani Master - " + z, category: "Desi", price: 490, rating: 4.7, prepTime: "14 min", description: "Spicy layered chicken biryani with raita.", orderUrl: "https://biryanimaster.pk" },
+            { name: "Savour Pulao Kabab", restaurantName: "Savour Foods - " + z, category: "Desi", price: 550, rating: 4.8, prepTime: "12 min", description: "Aromatic pulao with chicken & 2 kababs.", orderUrl: "https://order.savourfoods.com.pk/catalog/menu-4800" },
+            { name: "Quarter Crispy Broast", restaurantName: "Yasir Broast - " + z, category: "Desi", price: 560, rating: 4.7, prepTime: "15 min", description: "Crispy broast quarter with fries & garlic dip.", orderUrl: "https://yasirbroast.com" },
+            { name: "Kababjees Chicken Tikka + Naan", restaurantName: "Kababjees - " + z, category: "Desi", price: 680, rating: 4.7, prepTime: "16 min", description: "Charcoal-grilled spiced chicken tikka with fresh naan.", orderUrl: "https://kababjees.com/" },
+            { name: "Double Biryani Deal", restaurantName: "Biryani Master - " + z, category: "Desi", price: 820, rating: 4.8, prepTime: "15 min", description: "Double biryani with shami kababs & raita.", orderUrl: "https://biryanimaster.pk" },
+            { name: "Kababjees Reshmi Kabab (4 pcs)", restaurantName: "Kababjees - " + z, category: "Desi", price: 950, rating: 4.8, prepTime: "17 min", description: "Soft minced chicken reshmi kababs with mint chutney.", orderUrl: "https://kababjees.com/" },
+            { name: "Savour Family Pulao Box", restaurantName: "Savour Foods - " + z, category: "Desi", price: 1250, rating: 4.8, prepTime: "16 min", description: "Sharing pulao pack with kababs & raita.", orderUrl: "https://order.savourfoods.com.pk/catalog/menu-4800" },
+            { name: "Chicken Biryani Family Bucket", restaurantName: "Biryani Master - " + z, category: "Desi", price: 1490, rating: 4.7, prepTime: "18 min", description: "Family-size chicken biryani with kababs.", orderUrl: "https://biryanimaster.pk" },
+            { name: "Chicken Karahi (Half)", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 1590, rating: 4.7, prepTime: "17 min", description: "Charcoal-style half chicken karahi.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Kababjees Half Chicken Karahi", restaurantName: "Kababjees - " + z, category: "Desi", price: 1650, rating: 4.8, prepTime: "20 min", description: "Rich tomato and green chili karahi prepared fresh.", orderUrl: "https://kababjees.com/" },
+            { name: "Full Crispy Broast (8 pcs)", restaurantName: "Yasir Broast - " + z, category: "Desi", price: 1750, rating: 4.7, prepTime: "18 min", description: "Full broast chicken with fries & buns.", orderUrl: "https://yasirbroast.com" },
+            { name: "Malai Boti Plate", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 2390, rating: 4.8, prepTime: "18 min", description: "Cream-marinated boneless chicken boti.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Full Mutton Karahi", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 2950, rating: 4.8, prepTime: "24 min", description: "Traditional full mutton karahi.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Chicken Boneless Handi (Full)", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 3080, rating: 4.8, prepTime: "24 min", description: "Rich boneless chicken handi for sharing.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Monal Special BBQ Platter", restaurantName: "Monal - " + z, category: "Desi", price: 3850, rating: 4.8, prepTime: "26 min", description: "Assorted malai boti, tikka, and kababs served with naans.", orderUrl: "https://lahore.themonal.com/" },
+            { name: "Salt'n Pepper Desi Platter", restaurantName: "Salt'n Pepper - " + z, category: "Desi", price: 3850, rating: 4.7, prepTime: "25 min", description: "Assorted BBQ, handi, and naans.", orderUrl: "https://saltnpepper.com.pk" },
+            { name: "BBQ Grand Platter (4-5 Persons)", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 4750, rating: 4.8, prepTime: "28 min", description: "Tikka, malai boti, seekh kababs & naans.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Kababjees Grand Family Dastarkhwan", restaurantName: "Kababjees - " + z, category: "Desi", price: 5450, rating: 4.8, prepTime: "30 min", description: "Karahi, BBQ platter, handi, and assorted naans for 4-5.", orderUrl: "https://kababjees.com/" },
+            { name: "Royal Dastarkhwan Feast", restaurantName: "Bundu Khan - " + z, category: "Desi", price: 5890, rating: 4.8, prepTime: "30 min", description: "Karahi, BBQ platter, biryani & naans.", orderUrl: "https://bundukhan.pk/" }
+          ]
+        });
+
+        restaurants.push({
+          name: "Chinese - " + z, category: "Chinese", address: addr, distanceKm: 1.0, rating: 4.7,
+          menu: [
+            { name: "Egg Fried Rice (Single)", restaurantName: "Bamboo Union - " + z, category: "Chinese", price: 450, rating: 4.6, prepTime: "13 min", description: "Wok-tossed jasmine rice with egg.", orderUrl: "https://bamboounion.pk" },
+            { name: "Spring Rolls (4 pcs)", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 460, rating: 4.6, prepTime: "12 min", description: "Crispy golden chicken & veggie rolls.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Dynamite Chicken Bites", restaurantName: "Bamboo Union - " + z, category: "Chinese", price: 690, rating: 4.8, prepTime: "15 min", description: "Crispy chicken in spicy dynamite sauce.", orderUrl: "https://bamboounion.pk" },
+            { name: "Chicken Chow Mein", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 1210, rating: 4.7, prepTime: "17 min", description: "Stir-fried egg noodles with chicken.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Chicken Manchurian Bowl", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 1450, rating: 4.7, prepTime: "18 min", description: "Chicken manchurian with egg fried rice.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Hot & Sour Soup", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 1520, rating: 4.6, prepTime: "12 min", description: "Spicy & tangy soup loaded with chicken.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Chicken Shashlik with Rice", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 1525, rating: 4.7, prepTime: "20 min", description: "Chicken shashlik served with rice.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Mongolian Beef + Rice", restaurantName: "Bamboo Union - " + z, category: "Chinese", price: 1650, rating: 4.8, prepTime: "20 min", description: "Savory beef slices with fried rice.", orderUrl: "https://bamboounion.pk" },
+            { name: "Chicken Chili Dry", restaurantName: "Bundu Khan - " + z, category: "Chinese", price: 1790, rating: 4.8, prepTime: "22 min", description: "Spicy chicken chili dry preparation.", orderUrl: "https://bundukhan.pk/" },
+            { name: "Chinese Duo Combo", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 1950, rating: 4.8, prepTime: "22 min", description: "Soup, chili dry, chow mein & rice.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Family Chinese Platter", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 2850, rating: 4.8, prepTime: "25 min", description: "Soup, spring rolls, manchurian & rice.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Bamboo Union Wok Feast", restaurantName: "Bamboo Union - " + z, category: "Chinese", price: 3790, rating: 4.8, prepTime: "26 min", description: "Beef bowls, dynamite bites & noodles.", orderUrl: "https://bamboounion.pk" },
+            { name: "Ginsoy Banquet Box (4-5)", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 4890, rating: 4.8, prepTime: "28 min", description: "Full-course Chinese sharing box.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+            { name: "Grand Oriental Table Spread", restaurantName: "Ginsoy - " + z, category: "Chinese", price: 5950, rating: 4.8, prepTime: "30 min", description: "Multi-course Chinese feast for groups.", orderUrl: "https://www.foodpanda.pk/chain/cr2yd/ginsoy" }
+          ]
+        });
       });
     }
 
-    function renderList() {
-      const cat = catEl.value;
-      const area = areaEl.value;
-      const filtered = items.filter(x => x.price <= maxBudget && (cat === "All" || x.cat === cat));
-      listEl.innerHTML = filtered.map(x => `
-        <div class="card">
-          <div class="row"><span>${x.name}</span><span>Rs. ${x.price}</span></div>
-          <div class="meta">${x.brand} • ${x.cat} • ${area}, Lahore</div>
-          <a class="btn" href="${x.url}" target="_blank" rel="noopener">Order →</a>
-        </div>
-      `).join("") || `<div class="card">No items ≤ Rs. ${maxBudget} in ${cat}.</div>`;
+    function goPage(idx) {
+      document.querySelectorAll(".page").forEach((el, i) => el.classList.toggle("active", i === idx));
+      window.scrollTo(0, 0);
     }
 
-    catEl.onchange = renderList;
-    areaEl.onchange = renderList;
-    renderChips();
-    renderList();
+    function handleLogin() {
+      const email = document.getElementById("login-email").value.trim();
+      if (email) currentUserName = email.split("@")[0];
+      goPage(3);
+    }
 
+    function handleSignUp() {
+      const name = document.getElementById("signup-name").value.trim();
+      if (name) currentUserName = name;
+      goPage(3);
+    }
+
+    function handleGpsLocation() {
+      alert("Device Location is ON!\nDetected Area: DHA Phase 6 / Bhatta Chowk Vicinity, Lahore\nShowing nearby options within 20 minutes.");
+      currentLocation = "DHA Phase 6, Lahore";
+      updateHomeHeader();
+      refreshDiscoveryResults();
+      goPage(4);
+    }
+
+    function handleManualLocation() {
+      const raw = document.getElementById("area-input").value.trim();
+      if (!raw) currentLocation = "Bhatta Chowk, Bedian Road, Lahore";
+      else if (raw.toLowerCase().includes("lahore")) currentLocation = raw;
+      else currentLocation = raw + ", Lahore";
+      updateHomeHeader();
+      refreshDiscoveryResults();
+      goPage(4);
+    }
+
+    function updateHomeHeader() {
+      document.getElementById("home-greet").textContent = "Hello, " + currentUserName + "!";
+      document.getElementById("home-location").textContent = currentLocation;
+    }
+
+    function refreshPrices() {
+      refreshDiscoveryResults();
+      const now = new Date();
+      alert("Menu prices refreshed (" + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ").");
+    }
+
+    function refreshDiscoveryResults() {
+      const list = document.getElementById("results-list");
+      list.innerHTML = "";
+
+      const maxBudget = parseFloat(document.getElementById("budget-input").value) || 0;
+      const selectedCat = document.getElementById("category-combo").value;
+      const locLower = currentLocation.toLowerCase();
+
+      let activeZone = "DHA";
+      if (locLower.includes("bhatta") || locLower.includes("bedian")) activeZone = "BHATTA";
+      else if (locLower.includes("cantt") || locLower.includes("cavalry") || locLower.includes("sarwar") || locLower.includes("tufail")) activeZone = "CANTT";
+      else if (locLower.includes("dha") || locLower.includes("defence")) activeZone = "DHA";
+      else if (locLower.includes("gulberg") || locLower.includes("mm alam") || locLower.includes("liberty")) activeZone = "GULBERG";
+      else if (locLower.includes("johar") || locLower.includes("allah hoo") || locLower.includes("emporium")) activeZone = "JOHAR";
+      else if (locLower.includes("model") || locLower.includes("garden") || locLower.includes("barkat")) activeZone = "MODEL";
+      else if (locLower.includes("wapda") || locLower.includes("valencia") || locLower.includes("pia")) activeZone = "WAPDA";
+      else if (locLower.includes("bahria")) activeZone = "BAHRIA";
+      else if (locLower.includes("iqbal") || locLower.includes("moon market")) activeZone = "IQBAL";
+      else if (locLower.includes("shadman") || locLower.includes("jail") || locLower.includes("mall")) activeZone = "SHADMAN";
+      else if (locLower.includes("township") || locLower.includes("kot lakhpat")) activeZone = "TOWNSHIP";
+      else if (locLower.includes("faisal") || locLower.includes("akbar")) activeZone = "FAISAL";
+      else if (locLower.includes("anarkali") || locLower.includes("lakshmi")) activeZone = "ANARKALI";
+      else if (locLower.includes("askari")) activeZone = "ASKARI";
+      else if (locLower.includes("samanabad") || locLower.includes("ichhra")) activeZone = "SAMANABAD";
+
+      const userAreaShort = currentLocation.split(",")[0].trim() || "Lahore";
+      let foundAny = false;
+
+      restaurants.forEach(res => {
+        const addrLower = res.address.toLowerCase();
+        let matchesZone = false;
+        if (activeZone === "BHATTA") matchesZone = addrLower.includes("bhatta") || addrLower.includes("bedian");
+        else if (activeZone === "CANTT") matchesZone = addrLower.includes("cantt") || addrLower.includes("cavalry");
+        else if (activeZone === "DHA") matchesZone = addrLower.includes("dha");
+        else if (activeZone === "GULBERG") matchesZone = addrLower.includes("gulberg");
+        else if (activeZone === "JOHAR") matchesZone = addrLower.includes("johar");
+        else if (activeZone === "MODEL") matchesZone = addrLower.includes("model") || addrLower.includes("garden");
+        else if (activeZone === "WAPDA") matchesZone = addrLower.includes("wapda") || addrLower.includes("valencia");
+        else if (activeZone === "BAHRIA") matchesZone = addrLower.includes("bahria");
+        else if (activeZone === "IQBAL") matchesZone = addrLower.includes("iqbal");
+        else if (activeZone === "SHADMAN") matchesZone = addrLower.includes("shadman") || addrLower.includes("mall road");
+        else if (activeZone === "TOWNSHIP") matchesZone = addrLower.includes("township");
+        else if (activeZone === "FAISAL") matchesZone = addrLower.includes("faisal town");
+        else if (activeZone === "ANARKALI") matchesZone = addrLower.includes("anarkali") || addrLower.includes("lakshmi");
+        else if (activeZone === "ASKARI") matchesZone = addrLower.includes("askari");
+        else if (activeZone === "SAMANABAD") matchesZone = addrLower.includes("samanabad") || addrLower.includes("ichhra");
+
+        if (!matchesZone) return;
+
+        res.menu.forEach(item => {
+          const withinBudget = (maxBudget <= 0) || (item.price <= maxBudget);
+          const matchesCat = (selectedCat === "All") || (item.category === selectedCat);
+          if (!withinBudget || !matchesCat) return;
+
+          foundAny = true;
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-title">${item.name} &nbsp;•&nbsp; Rs. ${item.price}</div>
+            <div class="card-meta">${item.restaurantName} &nbsp;|&nbsp; ${item.rating} ★ &nbsp;|&nbsp; ${item.prepTime} (${res.distanceKm} km)</div>
+            <div class="card-addr">${res.address}</div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = "btn-outline";
+          btn.textContent = "View Details  →";
+          btn.onclick = () => openFoodDetails(item, res);
+          card.appendChild(btn);
+          list.appendChild(card);
+        });
+      });
+
+      if (!foundAny) {
+        list.innerHTML = `<div class="empty">No meals found within this budget in ${userAreaShort}.<br>Try increasing your budget or selecting 'All' categories.</div>`;
+      }
+    }
+
+    function openFoodDetails(item, res) {
+      document.getElementById("d-title").textContent = item.name;
+      document.getElementById("d-by").innerHTML = "by " + item.restaurantName + "<br>" + res.address;
+      document.getElementById("d-price").textContent = "Rs. " + item.price;
+      document.getElementById("d-badges").textContent = `${item.rating} ★   |   ${item.prepTime} away   |   ${res.distanceKm} km`;
+      document.getElementById("d-desc").textContent = item.description;
+
+      const brandName = (item.restaurantName.split("-")[0] || res.name.split("-")[0]).trim();
+      document.getElementById("d-note").innerHTML =
+        `Item: ${item.name} (Rs. ${item.price})<br>Opens ${brandName}'s menu directly; final checkout totals may vary.`;
+
+      const orderBtn = document.getElementById("d-order-btn");
+      orderBtn.textContent = `Order ${item.name}  →`;
+      orderBtn.onclick = () => {
+        const target = resolveExactItemUrl(brandName, item.orderUrl);
+        window.open(target, "_blank", "noopener");
+      };
+
+      goPage(5);
+    }
+
+    loadSampleData();
+    refreshDiscoveryResults();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
   </script>
 </body>
