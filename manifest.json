@@ -1,0 +1,8 @@
+{
+  "name": "AlMiKo - Budget Food Discovery",
+  "short_name": "AlMiKo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF3EB",
+  "theme_color": "#5C0F16"
+}

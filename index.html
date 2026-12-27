@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#5C0F16" />
+  <link rel="manifest" href="manifest.json" />
+  <title>AlMiKo - Lahore Budget Food</title>
+  <style>
+    body { margin:0; font-family:'Segoe UI',sans-serif; background:#FAF3EB; color:#3D0A0F; }
+    .app { max-width:440px; margin:0 auto; padding:16px; }
+    h1 { margin:0; color:#5C0F16; }
+    .controls { display:flex; gap:8px; margin:12px 0; }
+    select, input { flex:1; padding:10px 12px; border-radius:14px; border:1.5px solid #C8B0A6; background:#F4E7DA; color:#3D0A0F; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .chip { border:1px solid #C8B0A6; background:#F4E7DA; color:#3D0A0F; border-radius:14px; padding:6px 10px; font-weight:700; cursor:pointer; }
+    .chip.active { background:#5C0F16; color:#fff; border-color:#5C0F16; }
+    .card { background:#FFFDFB; border:1.5px solid #DFC9BE; border-radius:16px; padding:12px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+    .meta { font-size:12px; color:#5C3A3D; margin:4px 0 8px; }
+    a.btn { display:inline-block; text-decoration:none; background:#5C0F16; color:#fff; padding:8px 12px; border-radius:14px; font-size:13px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>AlMiKo</h1>
+    <div class="meta">Lahore budget food discovery (Rs. 500 – 6,000)</div>
+
+    <div class="controls">
+      <select id="area">
+        <option>DHA Phase 6</option>
+        <option>Gulberg</option>
+        <option>Johar Town</option>
+        <option>Bhatta Chowk</option>
+      </select>
+      <select id="cat">
+        <option value="All">All</option>
+        <option value="Fast Food">Fast Food</option>
+        <option value="Desi">Desi</option>
+        <option value="Chinese">Chinese</option>
+      </select>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const tiers = [500, 1000, 1500, 2000, 3000, 4000, 5000, 6000];
+    let maxBudget = 2000;
+
+    const items = [
+      { name:"Classic Chicken Shawarma", brand:"Sultan's Shawarma", cat:"Fast Food", price:390, url:"https://www.sultanshawarma.com/" },
+      { name:"Krunch Burger", brand:"KFC", cat:"Fast Food", price:310, url:"https://www.kfcpakistan.com/menu" },
+      { name:"Zinger Burger", brand:"KFC", cat:"Fast Food", price:600, url:"https://www.kfcpakistan.com/menu" },
+      { name:"Small Crown Crust Pizza", brand:"Cheezious", cat:"Fast Food", price:660, url:"https://cheezious.com/menu" },
+      { name:"Single Chicken Biryani", brand:"Biryani Master", cat:"Desi", price:490, url:"https://biryanimaster.pk" },
+      { name:"Savour Pulao Kabab", brand:"Savour Foods", cat:"Desi", price:550, url:"https://order.savourfoods.com.pk/catalog/menu-4800" },
+      { name:"Kababjees Half Chicken Karahi", brand:"Kababjees", cat:"Desi", price:1650, url:"https://kababjees.com/" },
+      { name:"Nando's 1/4 Chicken + 2 Sides", brand:"Nando's", cat:"Fast Food", price:1950, url:"https://www.nandos.com.pk/" },
+      { name:"Family Chinese Platter", brand:"Ginsoy", cat:"Chinese", price:2850, url:"https://www.foodpanda.pk/chain/cr2yd/ginsoy" },
+      { name:"Monal Special BBQ Platter", brand:"Monal", cat:"Desi", price:3850, url:"https://lahore.themonal.com/" },
+      { name:"Cheezious Group Pizza Bundle", brand:"Cheezious", cat:"Fast Food", price:4650, url:"https://cheezious.com/menu" },
+      { name:"Grand Oriental Table Spread", brand:"Ginsoy", cat:"Chinese", price:5950, url:"https://www.foodpanda.pk/chain/cr2yd/ginsoy" }
+    ];
+
+    const chipsEl = document.getElementById("chips");
+    const listEl = document.getElementById("list");
+    const catEl = document.getElementById("cat");
+    const areaEl = document.getElementById("area");
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      tiers.forEach(t => {
+        const b = document.createElement("button");
+        b.className = "chip" + (t === maxBudget ? " active" : "");
+        b.textContent = "≤ " + t;
+        b.onclick = () => { maxBudget = t; renderChips(); renderList(); };
+        chipsEl.appendChild(b);
+      });
+    }
+
+    function renderList() {
+      const cat = catEl.value;
+      const area = areaEl.value;
+      const filtered = items.filter(x => x.price <= maxBudget && (cat === "All" || x.cat === cat));
+      listEl.innerHTML = filtered.map(x => `
+        <div class="card">
+          <div class="row"><span>${x.name}</span><span>Rs. ${x.price}</span></div>
+          <div class="meta">${x.brand} • ${x.cat} • ${area}, Lahore</div>
+          <a class="btn" href="${x.url}" target="_blank" rel="noopener">Order →</a>
+        </div>
+      `).join("") || `<div class="card">No items ≤ Rs. ${maxBudget} in ${cat}.</div>`;
+    }
+
+    catEl.onchange = renderList;
+    areaEl.onchange = renderList;
+    renderChips();
+    renderList();
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+  </script>
+</body>
+</html>
